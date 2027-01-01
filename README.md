@@ -73,7 +73,7 @@ messages:
 
 ## 📝 Changelog
 
-### Version 2026.1
+### Version 2.0.0
 - ✅ Reworked and validated the grouped configuration, with compatibility warnings for legacy settings.
 - ✅ The ban delay now controls the spectator grace period: `0` disables it, and a positive delay keeps the player in spectator until the ban.
 - ✅ Pardoned players return to their previous game mode and the main world spawn when they rejoin.
