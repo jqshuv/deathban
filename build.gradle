@@ -59,17 +59,22 @@ modrinth {
     changelog = rootProject.file("CHANGELOG.md").text
 }
 
-githubRelease {
-    token = System.getenv("GITHUB_TOKEN") // Make sure to set the GITHUB_TOKEN environment variable in your CI/CD environment
-    owner = "jqshuv"
-    repo = "deathban"
-    tagName = "v${project.version}"
-    targetCommitish = "master"
-    releaseName = "Version ${project.version}"
-    body = rootProject.file("CHANGELOG.md").text
-    draft = true
-    releaseAssets = jar
+def ghToken = System.getenv("GITHUB_TOKEN") ?: findProperty("githubToken") ?: ""
+
+if (ghToken) {
+    githubRelease {
+        token = ghToken // Make sure to set the GITHUB_TOKEN environment variable in your CI/CD environment
+        owner = "jqshuv"
+        repo = "deathban"
+        tagName = "v${project.version}"
+        targetCommitish = "master"
+        releaseName = "Version ${project.version}"
+        body = rootProject.file("CHANGELOG.md").text
+        draft = true
+        releaseAssets = jar
+    }
 }
+
 
 
 tasks {
