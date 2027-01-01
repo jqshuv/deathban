@@ -17,7 +17,7 @@ A lightweight and simple plugin that bans players when they die. Perfect for har
 - ⏱️ **Flexible Timing** - Customizable ban delay and duration
 - 👁️ **Death Grace Period** - Players wait in spectator mode during the ban delay
 - 🏠 **Spawn Return** - Pardoned players return to the main world spawn when they rejoin
-- 🔐 **IP Banning** - Choose between player or IP bans
+- 🔐 **IP Banning** - Optionally ban both the player and their connecting IP
 
 ---
 
@@ -30,7 +30,7 @@ death:
 ban:
   delay-seconds: 3            # 0 = ban as soon as possible; positive = spectator until the ban
   duration-minutes: 30        # 0 = permanent
-  ip-ban: false               # IP bans can affect other players on shared networks
+  ip-ban: false               # Also ban the connecting IP; shared networks may affect other players
 
 permissions:
   ignore-immune: false        # Ignore the deathban.immune permission
@@ -73,10 +73,11 @@ messages:
 
 ## 📝 Changelog
 
-### Version 2.0.0
+### Version 2026.1
 - ✅ Reworked and validated the grouped configuration, with compatibility warnings for legacy settings.
 - ✅ The ban delay now controls the spectator grace period: `0` disables it, and a positive delay keeps the player in spectator until the ban.
 - ✅ Pardoned players return to their previous game mode and the main world spawn when they rejoin.
+- ✅ Enabling `ban.ip-ban` now bans both the player's name and connecting IP.
 - ✅ Safer ban-message fallbacks and clearer configuration and scheduling diagnostics.
 
 ### Version 1.3.0

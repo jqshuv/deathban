@@ -208,12 +208,12 @@ public class DeathListener implements Listener {
                 : Date.from(Instant.now().plus(Duration.ofMinutes(settings.banTimeMinutes())));
 
         try {
+            addBanEntries(Bukkit.getBanList(BanList.Type.NAME),
+                    ban.banIp() ? Bukkit.getBanList(BanList.Type.IP) : null,
+                    ban.playerName(), ban.ipAddress(), settings.plainBanReason(), expiry, ban.banIp());
+            DeathBan.debug("Added name ban for " + ban.playerName());
             if (ban.banIp() && ban.ipAddress() != null) {
-                Bukkit.getBanList(BanList.Type.IP).addBan(ban.ipAddress(), settings.plainBanReason(), expiry, "DeathBan");
                 DeathBan.debug("Added IP ban for " + ban.playerName());
-            } else {
-                Bukkit.getBanList(BanList.Type.NAME).addBan(ban.playerName(), settings.plainBanReason(), expiry, "DeathBan");
-                DeathBan.debug("Added name ban for " + ban.playerName());
             }
         } catch (RuntimeException e) {
             DeathBan.getInstance().getLogger().severe("Could not add death ban for " + ban.playerName() + ": " + e.getMessage());
@@ -231,6 +231,14 @@ public class DeathListener implements Listener {
         } catch (RuntimeException e) {
             DeathBan.getInstance().getLogger().warning("Ban was applied but could not schedule the kick for "
                     + ban.playerName() + ": " + e.getMessage());
+        }
+    }
+
+    static void addBanEntries(BanList nameBanList, BanList ipBanList, String playerName, String ipAddress,
+                              String reason, Date expiry, boolean banIp) {
+        nameBanList.addBan(playerName, reason, expiry, "DeathBan");
+        if (banIp && ipAddress != null) {
+            ipBanList.addBan(ipAddress, reason, expiry, "DeathBan");
         }
     }
 }
