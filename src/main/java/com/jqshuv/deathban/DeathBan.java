@@ -1,8 +1,8 @@
 package com.jqshuv.deathban;
 
+import com.jqshuv.deathban.config.BanSettings;
 import com.jqshuv.deathban.listeners.DeathListener;
 import com.jqshuv.deathban.utils.Scheduler;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -15,54 +15,62 @@ public final class DeathBan extends JavaPlugin {
 
     private static DeathBan INSTANCE;
     private FileConfiguration customConfig;
-    private static final MiniMessage miniMessage = MiniMessage.miniMessage();
+    private boolean debugEnabled;
 
     @Override
     public void onEnable() {
         INSTANCE = this;
-        createCustomConfig();
-        getLogger().info("DeathBan v1.3.0 enabling...");
-        if (Scheduler.isFolia()) {
-            getLogger().info("Folia/Paper detected! Using Folia scheduler.");
-        } else {
-            getLogger().info("Folia/Paper not detected. Using standard Bukkit scheduler.");
+        if (!createCustomConfig()) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
         }
-        this.getServer().getPluginManager().registerEvents(new DeathListener(), this);
+        BanSettings settings = BanSettings.load(customConfig, getLogger()::warning);
+        debugEnabled = settings.debug();
+        getLogger().info("DeathBan v" + getDescription().getVersion() + " enabling...");
+        if (Scheduler.isFolia()) {
+            getLogger().info("Folia detected; using region-aware schedulers.");
+        } else {
+            getLogger().info("Using Paper schedulers for delayed ban and player tasks.");
+        }
+        this.getServer().getPluginManager().registerEvents(new DeathListener(settings), this);
     }
 
-    public FileConfiguration getCustomConfig() {
-        return this.customConfig;
+    @Override
+    public void onDisable() {
+        INSTANCE = null;
     }
 
-    private void createCustomConfig() {
+    private boolean createCustomConfig() {
         File customConfigFile = new File(getDataFolder(), "config.yml");
         if (!customConfigFile.exists()) {
-            customConfigFile.getParentFile().mkdirs();
-            saveResource("config.yml", false);
+            if (!getDataFolder().exists() && !getDataFolder().mkdirs()) {
+                getLogger().severe("Could not create the plugin data folder.");
+                return false;
+            }
+            try {
+                saveResource("config.yml", false);
+            } catch (RuntimeException e) {
+                getLogger().severe("Could not create config.yml: " + e.getMessage());
+                return false;
+            }
         }
 
         customConfig = new YamlConfiguration();
         try {
             customConfig.load(customConfigFile);
         } catch (IOException | InvalidConfigurationException e) {
-            e.printStackTrace();
+            getLogger().severe("Could not load config.yml: " + e.getMessage());
+            return false;
         }
-        /* User Edit:
-            Instead of the above Try/Catch, you can also use
-            YamlConfiguration.loadConfiguration(customConfigFile)
-        */
+        return true;
     }
 
     public static DeathBan getInstance() {
         return INSTANCE;
     }
 
-    public static MiniMessage getMiniMessage() {
-        return miniMessage;
-    }
-
     public static void debug(String message) {
-        if (INSTANCE != null && INSTANCE.getCustomConfig().getBoolean("settings.debug", false)) {
+        if (INSTANCE != null && INSTANCE.debugEnabled) {
             INSTANCE.getLogger().info("[DEBUG] " + message);
         }
     }
