@@ -15,7 +15,8 @@ A lightweight and simple plugin that bans players when they die. Perfect for har
 - ⚔️ **PvP Mode** - Ban only when killed by other players
 - 🎨 **Colorful Ban Messages** - Support for Adventure API with colors and formatting
 - ⏱️ **Flexible Timing** - Customizable ban delay and duration
-- 👁️ **Spectator Mode** - Optional spectator mode after death
+- 👁️ **Death Grace Period** - Players wait in spectator mode during the ban delay
+- 🏠 **Spawn Return** - Pardoned players return to the main world spawn when they rejoin
 - 🔐 **IP Banning** - Choose between player or IP bans
 
 ---
@@ -23,20 +24,32 @@ A lightweight and simple plugin that bans players when they die. Perfect for har
 ## 📋 Configuration
 
 ```yaml
-settings:
-  banreason: "<bold><red>Game Over!</red></bold>\n\n<gray>You were banned for dying in combat.</gray>"
-  ban-delay: 3                # Seconds after death until ban
-  spectator-after-death: true # Enable spectator mode after death
-  ban-time: 30                # Ban duration in minutes (0 = permanent)
-  ban-ip: false               # Ban IP address instead of player name
-  ignore-permission: false    # Ignore deathban.immune permission
-  player-kill-only: false     # Only ban when killed by other players
-  debug: false                # Enable debug logging
+death:
+  player-kill-only: false     # Only ban when killed by another player
+
+ban:
+  delay-seconds: 3            # 0 = ban as soon as possible; positive = spectator until the ban
+  duration-minutes: 30        # 0 = permanent
+  ip-ban: false               # IP bans can affect other players on shared networks
+
+permissions:
+  ignore-immune: false        # Ignore the deathban.immune permission
+
+messages:
+  ban-reason: |-
+    <bold><red>Game Over!</red></bold>
+
+    <gray>You were banned for dying in combat.</gray>
+
+debug:
+  enabled: false
 ```
+
+Configuration values are read and validated at startup; restart the server after editing them. Existing `settings.*` keys are still accepted for compatibility and produce a deprecation warning; move them to the grouped keys above when convenient. The old `death.spectator-after-death` and `settings.spectator-after-death` options are ignored: a positive `ban.delay-seconds` automatically puts the player in spectator after respawning while the ban is pending, and `0` disables this spectator period. Pending bans are kept in memory, so a server restart during the configured delay cancels that pending ban.
 
 ### Color & Format Support
 
-The `banreason` field supports Adventure API MiniMessage formatting:
+The `messages.ban-reason` field supports Adventure API MiniMessage formatting:
 
 **Colors:** `<red>`, `<blue>`, `<green>`, `<yellow>`, `<aqua>`, `<light_purple>`, `<gold>`, `<gray>`
 
@@ -44,7 +57,8 @@ The `banreason` field supports Adventure API MiniMessage formatting:
 
 **Example:**
 ```yaml
-banreason: "<bold><red>BANNED!</red></bold>\n<yellow>Reason: <gray>Died in combat</gray></yellow>"
+messages:
+  ban-reason: "<bold><red>BANNED!</red></bold>\n<yellow>Reason: <gray>Died in combat</gray></yellow>"
 ```
 
 ---
@@ -58,6 +72,12 @@ banreason: "<bold><red>BANNED!</red></bold>\n<yellow>Reason: <gray>Died in comba
 ---
 
 ## 📝 Changelog
+
+### Version 2.0.0
+- ✅ Reworked and validated the grouped configuration, with compatibility warnings for legacy settings.
+- ✅ The ban delay now controls the spectator grace period: `0` disables it, and a positive delay keeps the player in spectator until the ban.
+- ✅ Pardoned players return to their previous game mode and the main world spawn when they rejoin.
+- ✅ Safer ban-message fallbacks and clearer configuration and scheduling diagnostics.
 
 ### Version 1.3.0
 - ✅ Folia Support
@@ -74,7 +94,7 @@ banreason: "<bold><red>BANNED!</red></bold>\n<yellow>Reason: <gray>Died in comba
 1. Download the latest `DeathBan.jar`
 2. Place it in your `plugins` folder
 3. Restart your server
-4. Configure `plugins/DeathBan/config.yml` to your needs
+4. Configure `plugins/DeathBan/config.yml` to your needs and restart the server
 
 **Enjoy! 💀**
 

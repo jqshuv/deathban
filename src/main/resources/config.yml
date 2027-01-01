@@ -1,9 +1,26 @@
-settings:
-  banreason: "<bold><red>Game Over!</red></bold>\n\n<gray>You were banned for dying in combat.\n\nBan Duration: <yellow>30 minutes</yellow>\nBan Type: <aqua>Deathban</aqua></gray>"
-  ban-delay: 3
-  spectator-after-death: true
-  ban-time: 30
-  ban-ip: false
-  ignore-permission: false
+death:
+  # Only apply a death ban when another player caused the death.
   player-kill-only: false
-  debug: false
+
+ban:
+  # Delay between death and applying the ban, in seconds. A positive delay keeps the player
+  # in spectator after respawning; 0 applies the ban as soon as possible without a spectator period.
+  delay-seconds: 3
+  # Ban duration in minutes; 0 means permanent.
+  duration-minutes: 30
+  # Ban the connecting IP instead of only the player's name. Shared IPs affect other players too.
+  ip-ban: false
+
+permissions:
+  # Players with deathban.immune are exempt unless this is enabled.
+  ignore-immune: false
+
+messages:
+  # MiniMessage text shown when a player is kicked; plain text is stored in the ban list.
+  ban-reason: |-
+    <bold><red>Game Over!</red></bold>
+
+    <gray>You were banned for dying in combat.</gray>
+
+debug:
+  enabled: false
